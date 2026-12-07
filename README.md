@@ -1,56 +1,71 @@
-# Welcome to your Expo app 👋
+# Flint candidate app (v1 framework)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+An iPhone and Android app for Flint's working candidates. It helps them feel
+connected to and supported by their Flint team.
 
-## Get started
+Built with **Expo (SDK 58) + React Native + Expo Router + TypeScript**.
+It runs in **Expo Go** as-is: there is no custom native code yet.
 
-1. Install dependencies
+## What's built
 
-   ```bash
-   npm install
-   ```
+| Feature | Screen | Status |
+|---|---|---|
+| Contact your rep / clinical specialist (call, text, email, in-app chat) | `src/app/(tabs)/rep.tsx` | UI done. Chat uses mock data |
+| Schedule a Google Meet with your rep | `src/app/schedule.tsx` | UI done. Slots and booking are mocked |
+| Photograph write-ups and documents and send them | `src/app/(tabs)/documents.tsx` | Camera and photo picker work. Upload is mocked |
+| SOS: press and hold, callback within 5 minutes | `src/app/sos.tsx` | UI, countdown and haptics done. Alerting is mocked |
+| Mass and important updates from Flint | `src/app/(tabs)/updates.tsx` | UI done. Feed is mocked, no push yet |
+| Home dashboard | `src/app/(tabs)/index.tsx` | Done |
 
-2. Start the app
+## How it's organized
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+src/
+  app/                 every file here is a screen (Expo Router)
+    _layout.tsx        loads fonts, root stack (tabs + schedule + SOS modal)
+    (tabs)/            bottom tabs: Home, My rep, Documents, Updates
+    schedule.tsx       Google Meet booking
+    sos.tsx            urgent-call request (modal)
+  components/
+    ui.tsx             Flint design-system building blocks (Heading, Panel, Card, Button, Chip, Pill…)
+    Screen.tsx         page wrapper + header with the always-visible SOS button
+    FlintLogo.tsx      the real Flint wordmark (SVG)
+  services/
+    api.ts             THE ONLY PLACE THAT TALKS TO A BACK END (all mocked today)
+    types.ts           data shapes
+  theme/flint.ts       Flint colours, fonts, radii, spacing
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+**To connect a real back end, change only `src/services/api.ts`.** Every
+spot is marked `TODO(backend)`. The screens only call these functions.
 
-### Other setup steps
+## Still to build (suggested order)
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+1. **Sign-in.** Phone-number one-time code is easiest for candidates. Link each candidate to their rep.
+2. **Back end.** Supabase or Firebase: candidates, reps, messages, documents, updates, sos_requests.
+3. **Documents.** Upload to private, encrypted storage. Never use public URLs. These are sensitive HR records.
+4. **Google Meet.** Use the Google Calendar API with a service account or each rep's OAuth: free/busy for open slots, then create an event with `conferenceData` to get the Meet link.
+5. **SOS.** This must be dependable. On request, send an SMS (Twilio) and a push to the rep **and** the on-call phone, then escalate after 2 minutes with no answer. Log every request. Keep the "Call 911 first" message.
+6. **Push notifications.** Add `expo-notifications`, store each device's push token, and build a send flow in a small team web console (see the design preview). Push needs a development build, not Expo Go.
+7. **Team console.** A web page where staff send updates (to everyone, a facility, a state or one person), see the SOS queue, and review documents.
+8. **App Store.** Apple Developer account in Flint's name. Use `eas build` and `eas submit`, test with TestFlight, and add a privacy policy URL.
 
-## Learn more
+## Run it
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+npm install
+npx expo start
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Scan the QR code with the iPhone camera. That opens it in the **Expo Go** app
+(free from the App Store). Your phone and computer must be on the same Wi-Fi,
+or run `npx expo start --tunnel`.
 
-## Join the community
+Checks: `npx tsc --noEmit` (type-check) and `npx expo export --platform web` (build check).
 
-Join our community of developers creating universal apps.
+## Design
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Follows the Flint Design System: STIX Two Text serif headings, SN Pro for
+everything else, Flint purple `#44386d`, warm blush, cream and lavender
+panels, white borderless cards, pill buttons, and thin line icons (Feather).
+All tokens are in `src/theme/flint.ts`.
