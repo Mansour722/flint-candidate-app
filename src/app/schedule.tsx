@@ -1,10 +1,12 @@
 import { Feather } from '@expo/vector-icons';
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Screen } from '@/components/Screen';
 import { Body, Button, Chip, Heading, Label, Panel, Subtitle } from '@/components/ui';
-import { bookMeeting, getAvailableSlots, getMyRep } from '@/services/api';
+import { bookMeeting, getAvailableSlots, getTeamMember } from '@/services/api';
+import type { Rep } from '@/services/types';
 import type { Meeting, MeetingSlot } from '@/services/types';
 import { colors, fonts, radius, space } from '@/theme/flint';
 
@@ -21,27 +23,29 @@ function nextWeekdays(count = 5) {
 }
 
 export default function ScheduleScreen() {
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const [rep, setRep] = useState<Rep | null>(null);
   const days = useMemo(() => nextWeekdays(), []);
   const [dayIndex, setDayIndex] = useState(0);
   const [slots, setSlots] = useState<MeetingSlot[]>([]);
   const [slot, setSlot] = useState<MeetingSlot | null>(null);
   const [booking, setBooking] = useState(false);
   const [meeting, setMeeting] = useState<Meeting | null>(null);
-  const [repName, setRepName] = useState('your rep');
+  const repName = rep?.name ?? 'your team';
 
   useEffect(() => {
-    getMyRep().then((r) => setRepName(r.name));
-  }, []);
+    getTeamMember(id).then(setRep);
+  }, [id]);
 
   useEffect(() => {
     setSlot(null);
-    getAvailableSlots(days[dayIndex]).then(setSlots);
-  }, [dayIndex, days]);
+    if (rep) getAvailableSlots(rep.id, days[dayIndex]).then(setSlots);
+  }, [dayIndex, days, rep]);
 
   async function book() {
-    if (!slot) return;
+    if (!slot || !rep) return;
     setBooking(true);
-    setMeeting(await bookMeeting(slot));
+    setMeeting(await bookMeeting(rep.id, slot));
     setBooking(false);
   }
 
@@ -76,7 +80,7 @@ export default function ScheduleScreen() {
   return (
     <Screen header={false}>
       <Panel tone="blush" style={{ paddingVertical: space.xxl }}>
-        <Heading>Book a call with {repName.split(' ')[0]}</Heading>
+        <Heading>Book a call with {repName}</Heading>
         <Subtitle>30-minute Google Meet. We'll send the link to your phone and email.</Subtitle>
       </Panel>
 

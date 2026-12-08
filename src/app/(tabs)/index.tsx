@@ -5,7 +5,7 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/Screen';
 import { Avatar, Body, Card, Heading, Label, Meta, Panel, Pill, Subtitle, timeAgo } from '@/components/ui';
-import { getCandidateFirstName, getMyRep, getUpdates } from '@/services/api';
+import { getCandidateFirstName, getMyTeam, getUpdates } from '@/services/api';
 import type { Rep, Update } from '@/services/types';
 import { colors, fonts, radius, space } from '@/theme/flint';
 
@@ -18,12 +18,12 @@ function greeting() {
 
 export default function HomeScreen() {
   const [name, setName] = useState('');
-  const [rep, setRep] = useState<Rep | null>(null);
+  const [team, setTeam] = useState<Rep[]>([]);
   const [latest, setLatest] = useState<Update | null>(null);
 
   useEffect(() => {
     getCandidateFirstName().then(setName);
-    getMyRep().then(setRep);
+    getMyTeam().then(setTeam);
     getUpdates().then((u) => setLatest(u.find((x) => x.important) ?? u[0] ?? null));
   }, []);
 
@@ -40,23 +40,34 @@ export default function HomeScreen() {
         <Subtitle>You're never alone. Your Flint team is one tap away.</Subtitle>
       </Panel>
 
-      {rep && (
+      {team.length > 0 && (
         <Panel tone="lavender" style={{ padding: space.sm }}>
-          <Card>
-            <View style={styles.row}>
-              <Avatar initials={rep.initials} />
-              <View style={{ flex: 1 }}>
-                <Meta>Your {rep.title.toLowerCase()}</Meta>
-                <Label style={{ fontSize: 18 }}>{rep.name}</Label>
+          <Label style={{ fontSize: 14, paddingHorizontal: space.md, paddingTop: space.sm }}>Your Flint team</Label>
+          {team.map((rep) => (
+            <Card key={rep.id}>
+              <View style={styles.row}>
+                <Avatar initials={rep.initials} />
+                <View style={{ flex: 1 }}>
+                  <Meta>{rep.title}</Meta>
+                  <Label style={{ fontSize: 18 }}>{rep.name}</Label>
+                </View>
+                {rep.online && <Pill label="Online" tone="success" />}
               </View>
-              {rep.online && <Pill label="Online" tone="success" />}
-            </View>
-            <View style={styles.actions}>
-              <ActionButton icon="phone" label="Call" onPress={() => Linking.openURL(`tel:${rep.phone}`)} />
-              <ActionButton icon="message-circle" label="Message" onPress={() => router.navigate('/rep')} />
-              <ActionButton icon="video" label="Meet" onPress={() => router.push('/schedule')} />
-            </View>
-          </Card>
+              <View style={styles.actions}>
+                <ActionButton icon="phone" label="Call" onPress={() => Linking.openURL(`tel:${rep.phone}`)} />
+                <ActionButton
+                  icon="message-circle"
+                  label="Message"
+                  onPress={() => router.navigate({ pathname: '/rep', params: { id: rep.id } })}
+                />
+                <ActionButton
+                  icon="video"
+                  label="Meet"
+                  onPress={() => router.push({ pathname: '/schedule', params: { id: rep.id } })}
+                />
+              </View>
+            </Card>
+          ))}
         </Panel>
       )}
 

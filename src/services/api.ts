@@ -25,27 +25,44 @@ const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString(
 
 // ---------- Pretend data (delete once the real back end is connected) ----------
 
-const mockRep: Rep = {
-  id: 'rep_1',
-  name: 'Maria Lopez',
-  initials: 'ML',
-  title: 'Clinical specialist',
-  phone: '+15555550123',
-  email: 'maria@example.com',
-  online: true,
-  replyTime: 'Replies in about 15 min',
-};
-
-let mockMessages: Message[] = [
-  { id: 'm1', fromMe: false, text: 'Hi Grace, how was your first week on the floor? Anything I can help with?', sentAt: minutesAgo(180) },
-  { id: 'm2', fromMe: true, text: 'It went well. I have a question about my night shift schedule.', sentAt: minutesAgo(170) },
-  { id: 'm3', fromMe: false, text: 'Of course. Want to hop on a quick video call tomorrow?', sentAt: minutesAgo(165) },
+const mockTeam: Rep[] = [
+  {
+    id: 'rep_chelsea',
+    name: 'Chelsea',
+    initials: 'C',
+    title: 'Clinical specialist',
+    phone: '+15555550123',
+    email: 'chelsea@example.com',
+    online: true,
+    replyTime: 'Replies in about 15 min',
+  },
+  {
+    id: 'rep_dimple',
+    name: 'Dimple',
+    initials: 'D',
+    title: 'Service representative',
+    phone: '+15555550124',
+    email: 'dimple@example.com',
+    online: true,
+    replyTime: 'Replies in about 30 min',
+  },
 ];
 
+const mockMessages: Record<string, Message[]> = {
+  rep_chelsea: [
+    { id: 'm1', fromMe: false, text: 'Hi Grace, how was your first week on the floor? Anything I can help with?', sentAt: minutesAgo(180) },
+    { id: 'm2', fromMe: true, text: 'It went well. I have a question about my night shift schedule.', sentAt: minutesAgo(170) },
+    { id: 'm3', fromMe: false, text: 'Of course. Want to hop on a quick video call tomorrow?', sentAt: minutesAgo(165) },
+  ],
+  rep_dimple: [
+    { id: 'm4', fromMe: false, text: 'Hi Grace, I am your service representative. Reach out any time about pay, housing or paperwork.', sentAt: minutesAgo(60 * 24 * 2) },
+  ],
+};
+
 const mockUpdates: Update[] = [
-  { id: 'u1', title: 'Holiday pay schedule is here', body: 'Paychecks for Dec 25 will arrive one day early, on Dec 24. No action needed.', important: true, sentAt: minutesAgo(120) },
-  { id: 'u2', title: 'Free CE course this month', body: 'A 2-hour wound care course, covered by Flint. Ask your rep to sign up.', important: false, sentAt: minutesAgo(60 * 24) },
-  { id: 'u3', title: 'Winter driving tips', body: 'Snow is in the forecast for many of our states. Leave early and stay safe.', important: false, sentAt: minutesAgo(60 * 24 * 5) },
+  { id: 'u1', title: 'Congratulations, your PWD was approved', body: 'Your prevailing wage is now set by the Department of Labor. This is the first official step in your green card process, and it lets your employer file your labor certification (PERM) next.', important: true, sentAt: minutesAgo(120) },
+  { id: 'u2', title: 'Holiday pay schedule', body: 'Paychecks for Dec 25 will arrive one day early, on Dec 24. No action needed.', important: false, sentAt: minutesAgo(60 * 20) },
+  { id: 'u3', title: 'Free CE course this month', body: 'A 2-hour wound care course, covered by Flint. Ask your clinical specialist to sign up.', important: false, sentAt: minutesAgo(60 * 24 * 3) },
 ];
 
 let mockDocs: SentDocument[] = [
@@ -62,30 +79,37 @@ export async function getCandidateFirstName(): Promise<string> {
 
 // ---------- 1. Contact your rep ----------
 
-export async function getMyRep(): Promise<Rep> {
-  // TODO(backend): fetch the rep assigned to the signed-in candidate.
+export async function getMyTeam(): Promise<Rep[]> {
+  // TODO(backend): fetch the clinical specialist and service representative
+  // assigned to the signed-in candidate.
   await wait(150);
-  return mockRep;
+  return mockTeam;
 }
 
-export async function getMessages(): Promise<Message[]> {
-  // TODO(backend): fetch the chat thread (or use a realtime listener).
-  await wait(150);
-  return mockMessages;
+/** One team member by id (defaults to the clinical specialist). */
+export async function getTeamMember(repId?: string): Promise<Rep> {
+  const team = await getMyTeam();
+  return team.find((r) => r.id === repId) ?? team[0];
 }
 
-export async function sendMessage(text: string): Promise<Message> {
-  // TODO(backend): save the message and notify the rep.
+export async function getMessages(repId: string): Promise<Message[]> {
+  // TODO(backend): fetch the chat thread with this team member (or use a realtime listener).
+  await wait(150);
+  return mockMessages[repId] ?? [];
+}
+
+export async function sendMessage(repId: string, text: string): Promise<Message> {
+  // TODO(backend): save the message and notify this team member.
   await wait(200);
   const msg: Message = { id: id(), fromMe: true, text, sentAt: new Date().toISOString() };
-  mockMessages = [...mockMessages, msg];
+  mockMessages[repId] = [...(mockMessages[repId] ?? []), msg];
   return msg;
 }
 
 // ---------- 2. Schedule a Google Meet ----------
 
-export async function getAvailableSlots(day: Date): Promise<MeetingSlot[]> {
-  // TODO(backend): ask Google Calendar (free/busy API) which times the rep is free.
+export async function getAvailableSlots(repId: string, day: Date): Promise<MeetingSlot[]> {
+  // TODO(backend): ask Google Calendar (free/busy API) which times this team member is free.
   await wait(200);
   const times: [number, number][] = [[9, 0], [10, 30], [12, 0], [13, 30], [15, 0], [16, 30]];
   return times.map(([h, m]) => {
@@ -98,9 +122,9 @@ export async function getAvailableSlots(day: Date): Promise<MeetingSlot[]> {
   });
 }
 
-export async function bookMeeting(slot: MeetingSlot): Promise<Meeting> {
+export async function bookMeeting(repId: string, slot: MeetingSlot): Promise<Meeting> {
   // TODO(backend): create a Google Calendar event with a Meet link
-  // (conferenceData) on the rep's calendar and invite the candidate.
+  // (conferenceData) on this team member's calendar and invite the candidate.
   await wait(500);
   return { id: id(), start: slot.start, meetLink: 'https://meet.google.com/abc-defg-hij' };
 }

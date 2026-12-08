@@ -2,11 +2,11 @@ import { Feather } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Screen } from '@/components/Screen';
-import { Body, Button, Card, Heading, Panel, Subtitle } from '@/components/ui';
-import { cancelUrgentCall, getMyRep, requestUrgentCall } from '@/services/api';
+import { Body, Button, Card, Heading, Label, Panel, Subtitle } from '@/components/ui';
+import { cancelUrgentCall, getTeamMember, requestUrgentCall } from '@/services/api';
 import type { SosRequest } from '@/services/types';
 import { colors, fonts, space } from '@/theme/flint';
 
@@ -15,15 +15,38 @@ import { colors, fonts, space } from '@/theme/flint';
  * triggered by accident in a pocket. A Flint team member must call back
  * within 5 minutes.
  */
+const WHEN_TO_USE: { icon: keyof typeof Feather.glyphMap; title: string; text: string }[] = [
+  {
+    icon: 'file-text',
+    title: 'Urgent immigration help',
+    text: 'You got a letter or notice from immigration, or a deadline is coming up fast.',
+  },
+  {
+    icon: 'briefcase',
+    title: 'Your job is at risk',
+    text: 'You were told you may be let go, suspended, or taken off the schedule.',
+  },
+  {
+    icon: 'alert-triangle',
+    title: 'You feel unsafe or unfairly treated',
+    text: 'Something at work or where you live makes you feel unsafe or pressured.',
+  },
+  {
+    icon: 'clock',
+    title: 'It cannot wait',
+    text: 'You need an answer today and could not reach your team another way.',
+  },
+];
+
 export default function SosScreen() {
   const [request, setRequest] = useState<SosRequest | null>(null);
   const [sending, setSending] = useState(false);
   const [holding, setHolding] = useState(false);
-  const [repName, setRepName] = useState('Your rep');
+  const [repName, setRepName] = useState('Your clinical specialist');
   const [secondsLeft, setSecondsLeft] = useState(0);
 
   useEffect(() => {
-    getMyRep().then((r) => setRepName(r.name.split(' ')[0]));
+    getTeamMember().then((r) => setRepName(r.name));
   }, []);
 
   useEffect(() => {
@@ -109,16 +132,22 @@ export default function SosScreen() {
           )}
         </Pressable>
 
-        <Card style={{ width: '100%' }}>
-          <Body>
-            In danger or having a medical emergency? Call <Text style={{ color: colors.ink, fontFamily: fonts.sansSemiBold }}>911</Text> first.
+<Card style={{ width: '100%', gap: space.md }}>
+          <Label>Use SOS when you need help right away</Label>
+          {WHEN_TO_USE.map((item) => (
+            <View key={item.title} style={styles.reason}>
+              <View style={styles.reasonIcon}>
+                <Feather name={item.icon} size={18} color={colors.brand} />
+              </View>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={styles.reasonTitle}>{item.title}</Text>
+                <Body style={{ fontSize: 14, lineHeight: 20 }}>{item.text}</Body>
+              </View>
+            </View>
+          ))}
+          <Body style={{ fontSize: 13, lineHeight: 18 }}>
+            For anything that can wait a day, message your Flint team instead.
           </Body>
-          <Button
-            title="Call 911"
-            variant="secondary"
-            icon={<Feather name="phone" size={16} color={colors.rose} />}
-            onPress={() => Linking.openURL('tel:911')}
-          />
         </Card>
       </Panel>
     </Screen>
@@ -163,5 +192,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  reason: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
+  reasonIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.brandLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  reasonTitle: { fontFamily: fonts.sansMedium, fontSize: 15, color: colors.ink },
   timer: { fontFamily: fonts.serif, fontSize: 48, color: colors.brand },
 });

@@ -19,7 +19,7 @@ export default function TabLayout() {
       />
       <Tabs.Screen
         name="rep"
-        options={{ title: 'My rep', tabBarIcon: ({ color, size }) => <Feather name="headphones" color={color as string} size={size - 2} /> }}
+        options={{ title: 'My team', tabBarIcon: ({ color, size }) => <Feather name="headphones" color={color as string} size={size - 2} /> }}
       />
       <Tabs.Screen
         name="documents"
