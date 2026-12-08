@@ -22,6 +22,7 @@ export type Update = {
   body: string;
   important: boolean;
   sentAt: string; // ISO date
+  link?: { label: string; url: string };
 };
 
 export type DocumentType = 'Write-up' | 'License' | 'Pay stub' | 'Other';

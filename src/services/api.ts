@@ -8,6 +8,7 @@
  *
  * Search for "TODO(backend)" to find each spot.
  */
+import { courseOfTheMonth } from '@/data/ceCourses';
 import type {
   DocumentType,
   Meeting,
@@ -61,7 +62,6 @@ const mockMessages: Record<string, Message[]> = {
 
 const mockUpdates: Update[] = [
   { id: 'u1', title: 'Congratulations, your PWD was approved', body: 'Your prevailing wage is now set by the Department of Labor. This is the first official step in your green card process, and it lets your employer file your labor certification (PERM) next.', important: true, sentAt: minutesAgo(120) },
-  { id: 'u3', title: 'Free CE course this month', body: 'A 2-hour wound care course, covered by Flint. Ask your clinical specialist to sign up.', important: false, sentAt: minutesAgo(60 * 24 * 3) },
 ];
 
 let mockDocs: SentDocument[] = [
@@ -181,5 +181,22 @@ export async function getUpdates(): Promise<Update[]> {
   // Push notifications: register the device token with expo-notifications
   // and store it on the candidate's profile so the console can reach them.
   await wait(200);
-  return mockUpdates;
+  return [...mockUpdates, ...ceUpdate()];
+}
+
+/** The free CE course of the month, posted on the 1st (see src/data/ceCourses.ts). */
+function ceUpdate(): Update[] {
+  const pick = courseOfTheMonth();
+  if (!pick) return [];
+  const { course, monthName, startsOn } = pick;
+  return [
+    {
+      id: `ce-${startsOn.getFullYear()}-${startsOn.getMonth() + 1}`,
+      title: `Free CE for ${monthName}: ${course.title}`,
+      body: `${course.summary} Free from ${course.provider}${course.hours ? `, ${course.hours}` : ''}. Open to nurses in every state.`,
+      important: false,
+      sentAt: startsOn.toISOString(),
+      link: { label: 'Start the course', url: course.url },
+    },
+  ];
 }

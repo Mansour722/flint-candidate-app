@@ -16,6 +16,7 @@ It runs in **Expo Go** as-is: there is no custom native code yet.
 | SOS: press and hold, callback within 5 minutes | `src/app/sos.tsx` | UI, countdown and haptics done. Alerting is mocked |
 | Mass and important updates from Flint | `src/app/(tabs)/updates.tsx` | UI done. Feed is mocked, no push yet |
 | Home dashboard | `src/app/(tabs)/index.tsx` | Done |
+| Free CE course of the month (changes on the 1st, skips expired courses) | `src/data/ceCourses.ts` | Done. Review the list every few months |
 
 ## How it's organized
 
