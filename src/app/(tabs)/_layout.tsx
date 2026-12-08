@@ -29,6 +29,10 @@ export default function TabLayout() {
         name="updates"
         options={{ title: 'Updates', tabBarIcon: ({ color, size }) => <Feather name="bell" color={color as string} size={size - 2} /> }}
       />
+      <Tabs.Screen
+        name="resources"
+        options={{ title: 'Resources', tabBarIcon: ({ color, size }) => <Feather name="book-open" color={color as string} size={size - 2} /> }}
+      />
     </Tabs>
   );
 }
