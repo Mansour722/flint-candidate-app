@@ -28,16 +28,6 @@ const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString(
 
 const mockTeam: Rep[] = [
   {
-    id: 'rep_chelsea',
-    name: 'Chelsea',
-    initials: 'C',
-    title: 'Clinical specialist',
-    phone: '+15555550123',
-    email: 'chelsea@example.com',
-    online: true,
-    replyTime: 'Replies in about 15 min',
-  },
-  {
     id: 'rep_dimple',
     name: 'Dimple',
     initials: 'D',
@@ -46,6 +36,16 @@ const mockTeam: Rep[] = [
     email: 'dimple@example.com',
     online: true,
     replyTime: 'Replies in about 30 min',
+  },
+  {
+    id: 'rep_chelsea',
+    name: 'Chelsea',
+    initials: 'C',
+    title: 'Clinical specialist',
+    phone: '+15555550123',
+    email: 'chelsea@example.com',
+    online: true,
+    replyTime: 'Replies in about 15 min',
   },
 ];
 
@@ -79,13 +79,14 @@ export async function getCandidateFirstName(): Promise<string> {
 // ---------- 1. Contact your rep ----------
 
 export async function getMyTeam(): Promise<Rep[]> {
-  // TODO(backend): fetch the clinical specialist and service representative
-  // assigned to the signed-in candidate.
+  // TODO(backend): fetch the team assigned to the signed-in candidate.
+  // Order matters: the FIRST person is the candidate's first contact
+  // (the service representative), shown bigger on the home screen.
   await wait(150);
   return mockTeam;
 }
 
-/** One team member by id (defaults to the clinical specialist). */
+/** One team member by id (defaults to the first contact: the service representative). */
 export async function getTeamMember(repId?: string): Promise<Rep> {
   const team = await getMyTeam();
   return team.find((r) => r.id === repId) ?? team[0];

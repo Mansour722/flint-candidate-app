@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/Screen';
-import { Avatar, Body, Card, Heading, Label, Meta, Panel, Pill, Subtitle, timeAgo } from '@/components/ui';
+import { Avatar, Body, Button, Card, Heading, Label, Meta, Panel, Pill, Subtitle, timeAgo } from '@/components/ui';
 import { getCandidateFirstName, getMyTeam, getUpdates } from '@/services/api';
 import type { Rep, Update } from '@/services/types';
 import { colors, fonts, radius, space } from '@/theme/flint';
@@ -43,30 +43,9 @@ export default function HomeScreen() {
       {team.length > 0 && (
         <Panel tone="lavender" style={{ padding: space.sm }}>
           <Label style={{ fontSize: 14, paddingHorizontal: space.md, paddingTop: space.sm }}>Your Flint team</Label>
-          {team.map((rep) => (
-            <Card key={rep.id}>
-              <View style={styles.row}>
-                <Avatar initials={rep.initials} />
-                <View style={{ flex: 1 }}>
-                  <Meta>{rep.title}</Meta>
-                  <Label style={{ fontSize: 18 }}>{rep.name}</Label>
-                </View>
-                {rep.online && <Pill label="Online" tone="success" />}
-              </View>
-              <View style={styles.actions}>
-                <ActionButton icon="phone" label="Call" onPress={() => Linking.openURL(`tel:${rep.phone}`)} />
-                <ActionButton
-                  icon="message-circle"
-                  label="Message"
-                  onPress={() => router.navigate({ pathname: '/rep', params: { id: rep.id } })}
-                />
-                <ActionButton
-                  icon="video"
-                  label="Meet"
-                  onPress={() => router.push({ pathname: '/schedule', params: { id: rep.id } })}
-                />
-              </View>
-            </Card>
+          <FirstContact rep={team[0]} />
+          {team.slice(1).map((rep) => (
+            <TeamRow key={rep.id} rep={rep} />
           ))}
         </Panel>
       )}
@@ -92,23 +71,76 @@ export default function HomeScreen() {
   );
 }
 
-function ActionButton({
-  icon,
-  label,
-  onPress,
-}: {
-  icon: keyof typeof Feather.glyphMap;
-  label: string;
-  onPress: () => void;
-}) {
+/** The service representative: the candidate's first stop, shown big. */
+function FirstContact({ rep }: { rep: Rep }) {
+  return (
+    <Card style={{ gap: space.lg, paddingVertical: space.xxl }}>
+      <Pill label="Contact first" tone="brand" />
+      <View style={styles.row}>
+        <Avatar initials={rep.initials} size={64} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Heading size={26}>{rep.name}</Heading>
+          <Meta style={{ fontSize: 14 }}>{rep.title}</Meta>
+        </View>
+        {rep.online && <Pill label="Online" tone="success" />}
+      </View>
+      <Body>Questions about pay, schedule, housing or paperwork? Start with {rep.name}.</Body>
+      <View style={{ gap: space.sm }}>
+        <Button
+          title={`Message ${rep.name}`}
+          icon={<Feather name="message-circle" size={18} color={colors.white} />}
+          onPress={() => router.navigate({ pathname: '/rep', params: { id: rep.id } })}
+        />
+        <View style={styles.actions}>
+          <Button
+            title="Call"
+            variant="secondary"
+            icon={<Feather name="phone" size={16} color={colors.brand} />}
+            onPress={() => Linking.openURL(`tel:${rep.phone}`)}
+            style={{ flex: 1 }}
+          />
+          <Button
+            title="Meet"
+            variant="secondary"
+            icon={<Feather name="video" size={16} color={colors.brand} />}
+            onPress={() => router.push({ pathname: '/schedule', params: { id: rep.id } })}
+            style={{ flex: 1 }}
+          />
+        </View>
+      </View>
+    </Card>
+  );
+}
+
+/** Other team members (clinical specialist): smaller row. */
+function TeamRow({ rep }: { rep: Rep }) {
+  return (
+    <Card style={{ paddingVertical: space.lg }}>
+      <View style={styles.row}>
+        <Avatar initials={rep.initials} size={40} />
+        <View style={{ flex: 1 }}>
+          <Label style={{ fontSize: 15 }}>{rep.name}</Label>
+          <Meta>{rep.title}</Meta>
+        </View>
+        <IconButton icon="phone" label={`Call ${rep.name}`} onPress={() => Linking.openURL(`tel:${rep.phone}`)} />
+        <IconButton
+          icon="message-circle"
+          label={`Message ${rep.name}`}
+          onPress={() => router.navigate({ pathname: '/rep', params: { id: rep.id } })}
+        />
+      </View>
+    </Card>
+  );
+}
+
+function IconButton({ icon, label, onPress }: { icon: keyof typeof Feather.glyphMap; label: string; onPress: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => [styles.action, pressed && { backgroundColor: colors.brandLight }]}>
-      <Feather name={icon} size={20} color={colors.brand} />
-      <Label style={{ fontSize: 13 }}>{label}</Label>
+      style={({ pressed }) => [styles.iconBtn, pressed && { backgroundColor: colors.brandLight }]}>
+      <Feather name={icon} size={18} color={colors.brand} />
     </Pressable>
   );
 }
@@ -137,17 +169,16 @@ function Tile({
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   actions: { flexDirection: 'row', gap: space.sm },
-  action: {
-    flex: 1,
-    height: 64,
-    borderRadius: radius.md,
+  grid: { flexDirection: 'row', gap: space.sm },
+  iconBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     borderWidth: 1,
     borderColor: colors.stone50,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: space.xs,
   },
-  grid: { flexDirection: 'row', gap: space.sm },
   tile: {
     flex: 1,
     minHeight: 112,
