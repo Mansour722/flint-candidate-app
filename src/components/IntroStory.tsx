@@ -13,7 +13,7 @@ import { colors, fonts, radius, space } from '@/theme/flint';
 
 type Slide = { stat?: string; eyebrow: string; title: string; line: string };
 
-// Copy from Flint. Check figures with legal/immigration before launch.
+// Copy from Flint. Re-check figures each year (sources noted per slide).
 const SLIDES: Slide[] = [
   {
     eyebrow: 'Your job. Your future.',
@@ -21,8 +21,10 @@ const SLIDES: Slide[] = [
     line: '',
   },
   {
-    stat: '7.5%',
-    eyebrow: 'Asylum approval rate',
+    // Source: DOJ EOIR "Asylum Decisions", FY 2026 (data generated Oct 22, 2026):
+    // 9,479 grants / (9,479 grants + 134,149 denials) = 6.6%.
+    stat: '6.6%',
+    eyebrow: 'Asylum approval rate in immigration court, 2026',
     title: 'You have secured an additional pathway.',
     line: 'Make it count.',
   },
