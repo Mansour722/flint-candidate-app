@@ -61,7 +61,6 @@ const mockMessages: Record<string, Message[]> = {
 
 const mockUpdates: Update[] = [
   { id: 'u1', title: 'Congratulations, your PWD was approved', body: 'Your prevailing wage is now set by the Department of Labor. This is the first official step in your green card process, and it lets your employer file your labor certification (PERM) next.', important: true, sentAt: minutesAgo(120) },
-  { id: 'u2', title: 'Holiday pay schedule', body: 'Paychecks for Dec 25 will arrive one day early, on Dec 24. No action needed.', important: false, sentAt: minutesAgo(60 * 20) },
   { id: 'u3', title: 'Free CE course this month', body: 'A 2-hour wound care course, covered by Flint. Ask your clinical specialist to sign up.', important: false, sentAt: minutesAgo(60 * 24 * 3) },
 ];
 
