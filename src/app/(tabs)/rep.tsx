@@ -60,7 +60,7 @@ export default function TeamScreen() {
         </View>
 
         <Panel tone="blush" style={styles.profile}>
-          <Avatar initials={rep.initials} size={72} />
+          <Avatar initials={rep.initials} photo={rep.photo} size={72} />
           <Heading size={28}>{rep.name}</Heading>
           <Subtitle style={{ textAlign: 'center', fontSize: 14 }}>
             {rep.title} · {rep.replyTime}

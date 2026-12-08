@@ -77,7 +77,7 @@ function FirstContact({ rep }: { rep: Rep }) {
     <Card style={{ gap: space.lg, paddingVertical: space.xxl }}>
       <Pill label="Contact first" tone="brand" />
       <View style={styles.row}>
-        <Avatar initials={rep.initials} size={64} />
+        <Avatar initials={rep.initials} photo={rep.photo} size={64} />
         <View style={{ flex: 1, gap: 2 }}>
           <Heading size={26}>{rep.name}</Heading>
           <Meta style={{ fontSize: 14 }}>{rep.title}</Meta>
@@ -117,7 +117,7 @@ function TeamRow({ rep }: { rep: Rep }) {
   return (
     <Card style={{ paddingVertical: space.lg }}>
       <View style={styles.row}>
-        <Avatar initials={rep.initials} size={40} />
+        <Avatar initials={rep.initials} photo={rep.photo} size={40} />
         <View style={{ flex: 1 }}>
           <Label style={{ fontSize: 15 }}>{rep.name}</Label>
           <Meta>{rep.title}</Meta>

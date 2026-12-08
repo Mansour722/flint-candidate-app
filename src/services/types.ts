@@ -1,7 +1,10 @@
+import type { ImageSourcePropType } from 'react-native';
+
 export type Rep = {
   id: string;
   name: string;
   initials: string;
+  photo?: ImageSourcePropType; // TODO(backend): a photo URL from the team member's profile
   title: string;
   phone: string; // E.164, e.g. +15555550123
   email: string;

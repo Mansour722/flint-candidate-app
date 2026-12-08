@@ -5,6 +5,8 @@
 import { type ReactNode } from 'react';
 import {
   ActivityIndicator,
+  Image,
+  type ImageSourcePropType,
   Pressable,
   StyleSheet,
   Text,
@@ -157,7 +159,16 @@ export function Pill({ label, tone }: { label: string; tone: 'success' | 'warnin
   );
 }
 
-export function Avatar({ initials, size = 48 }: { initials: string; size?: number }) {
+export function Avatar({ initials, photo, size = 48 }: { initials: string; photo?: ImageSourcePropType; size?: number }) {
+  if (photo) {
+    return (
+      <Image
+        source={photo}
+        accessibilityIgnoresInvertColors
+        style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.peach100 }}
+      />
+    );
+  }
   return (
     <View
       style={{
