@@ -4,8 +4,9 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
+import { IntroStory } from '@/components/IntroStory';
 import { colors, fonts } from '@/theme/flint';
 
 SplashScreen.preventAutoHideAsync();
@@ -17,6 +18,7 @@ export default function RootLayout() {
     SNPro_500Medium,
     SNPro_600SemiBold,
   });
+  const [showIntro, setShowIntro] = useState(true);
 
   useEffect(() => {
     if (loaded || error) SplashScreen.hideAsync();
@@ -26,7 +28,7 @@ export default function RootLayout() {
 
   return (
     <>
-      <StatusBar style="dark" />
+      <StatusBar style={showIntro ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
           headerTintColor: colors.brand,
@@ -40,6 +42,7 @@ export default function RootLayout() {
         <Stack.Screen name="schedule" options={{ title: 'Book a call' }} />
         <Stack.Screen name="sos" options={{ presentation: 'modal', title: 'Urgent help' }} />
       </Stack>
+      {showIntro && <IntroStory onDone={() => setShowIntro(false)} />}
     </>
   );
 }
