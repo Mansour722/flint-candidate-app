@@ -16,6 +16,11 @@ type Slide = { stat?: string; eyebrow: string; title: string; line: string };
 // Copy from Flint. Check figures with legal/immigration before launch.
 const SLIDES: Slide[] = [
   {
+    eyebrow: 'Your job. Your future.',
+    title: 'Stay committed.\nStay connected.\nProtect your progress.',
+    line: '',
+  },
+  {
     stat: '7.5%',
     eyebrow: 'Asylum approval rate',
     title: 'You have secured an additional pathway.',
@@ -26,11 +31,6 @@ const SLIDES: Slide[] = [
     eyebrow: 'EB-3 other worker visas annually',
     title: 'Your sponsorship is a valuable opportunity.',
     line: 'Take pride in it.',
-  },
-  {
-    eyebrow: 'Your job. Your future.',
-    title: 'Stay committed.\nStay connected.\nProtect your progress.',
-    line: '',
   },
 ];
 
